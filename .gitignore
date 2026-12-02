@@ -1,0 +1,10 @@
+target/
+build/
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.apk
+*.csv
+.env
+.DS_Store
