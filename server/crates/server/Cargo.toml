@@ -1,0 +1,24 @@
+[package]
+name = "smokechat-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+smokechat-core = { path = "../core" }
+actix-web = "4"
+actix-ws = "0.4"
+prost = "0.14"
+tokio = { version = "1", features = ["time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+actix-test = "0.1"
+awc = "3"
+futures-util = { version = "0.3", features = ["sink"] }
+
+[lints]
+workspace = true

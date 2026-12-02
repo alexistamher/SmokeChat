@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+// Tramas del WebSocket. Cada trama binaria contiene un `ClientFrame` o un `ServerFrame`.
+package smokechat.v1;
+
+import "smokechat/v1/chat.proto";
+import "smokechat/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "dev.smokechat.proto.v1";
+
+message ClientFrame {
+  // Lo elige el cliente, distinto de 0 y sin repetir en la misma conexión.
+  uint64 request_id = 1;
+  oneof body {
+    // Siempre la primera trama.
+    Hello hello = 2;
+    Ping ping = 3;
+    SendMessage send_message = 10;
+    DeleteMessage delete_message = 11;
+    FetchEvents fetch_events = 12;
+    UpdateReceipt update_receipt = 13;
+    OpenDirect open_direct = 20;
+    CreateGroup create_group = 21;
+    RenameGroup rename_group = 22;
+    AddMembers add_members = 23;
+    RemoveMember remove_member = 24;
+    LeaveGroup leave_group = 25;
+    ListMembers list_members = 26;
+  }
+}
+
+message ServerFrame {
+  // El de la petición a la que responde, o 0 si no responde a ninguna.
+  uint64 request_id = 1;
+  oneof body {
+    Welcome welcome = 2;
+    Pong pong = 3;
+    Error error = 4;
+    Ok ok = 5;
+    SendAck send_ack = 10;
+    EventPage event_page = 11;
+    MemberPage member_page = 12;
+    // Es respuesta o aviso, según `request_id`.
+    ConversationState conversation_state = 13;
+    InitialStateComplete initial_state_complete = 20;
+    Event event = 21;
+    ReceiptUpdated receipt_updated = 22;
+    PolicyUpdated policy_updated = 23;
+    SessionClosed session_closed = 24;
+  }
+}
+
+message Hello {
+  // Versión mayor del protocolo.
+  uint32 protocol_version = 1;
+  // Solo para diagnóstico.
+  string app_version = 2;
+}
+
+message Welcome {
+  // Cambia al restaurar una copia del server.
+  bytes epoch = 1;
+  RetentionPolicy retention = 2;
+  Limits limits = 3;
+  uint32 heartbeat_interval_ms = 4;
+}
+
+message RetentionPolicy {
+  // Un 0 conserva los mensajes indefinidamente.
+  uint64 delete_after_s = 1;
+}
+
+message Ping {}
+
+message Pong {}
+
+message Ok {}
+
+message SendMessage {
+  // Lo genera el cliente. Un reintento usa el mismo.
+  bytes message_id = 1;
+  bytes conversation_id = 2;
+  Envelope envelope = 3;
+  repeated bytes blob_ids = 4;
+}
+
+message DeleteMessage {
+  bytes conversation_id = 1;
+  bytes message_id = 2;
+}
+
+message SendAck {
+  uint64 seq = 1;
+  int64 time_ms = 2;
+}
+
+message FetchEvents {
+  bytes conversation_id = 1;
+  // Incluido en el resultado.
+  uint64 from_seq = 2;
+  FetchDirection direction = 3;
+  uint32 limit = 4;
+}
+
+enum FetchDirection {
+  FETCH_DIRECTION_UNSPECIFIED = 0;
+  // Desde `from_seq` hacia los más nuevos.
+  FETCH_DIRECTION_FORWARD = 1;
+  // Desde `from_seq` hacia los más antiguos.
+  FETCH_DIRECTION_BACKWARD = 2;
+}
+
+message EventPage {
+  // Consecutivos y en orden ascendente, también al pedir hacia atrás.
+  repeated Event events = 1;
+  // Quedan más en la dirección pedida. Una página puede traer menos de `limit` por su tamaño.
+  bool has_more = 2;
+  // Puede haber subido por el autoborrado desde el último `ConversationState`.
+  uint64 first_visible_seq = 3;
+}
+
+// Las marcas solo avanzan. Un 0 deja la marca como está.
+message UpdateReceipt {
+  bytes conversation_id = 1;
+  uint64 delivered_seq = 2;
+  uint64 read_seq = 3;
+}
+
+message OpenDirect {
+  bytes user_id = 1;
+}
+
+message CreateGroup {
+  // Lo genera el cliente, para que un reintento no cree otro grupo.
+  bytes conversation_id = 1;
+  string name = 2;
+  // Sin incluir a quien lo crea.
+  repeated bytes member_ids = 3;
+}
+
+message RenameGroup {
+  bytes conversation_id = 1;
+  string name = 2;
+}
+
+message AddMembers {
+  bytes conversation_id = 1;
+  repeated bytes user_ids = 2;
+}
+
+message RemoveMember {
+  bytes conversation_id = 1;
+  bytes user_id = 2;
+}
+
+message LeaveGroup {
+  bytes conversation_id = 1;
+}
+
+// Directorio del server.
+message ListMembers {
+  // `next_cursor` de la página anterior. Vacío para empezar.
+  string cursor = 1;
+}
+
+message MemberPage {
+  repeated User users = 1;
+  // Vacío en la última página.
+  string next_cursor = 2;
+}
+
+// Ya se ha enviado el estado de todas las conversaciones del usuario.
+message InitialStateComplete {}
+
+message ReceiptUpdated {
+  bytes conversation_id = 1;
+  bytes user_id = 2;
+  uint64 delivered_seq = 3;
+  uint64 read_seq = 4;
+}
+
+message PolicyUpdated {
+  RetentionPolicy retention = 1;
+}
+
+message SessionClosed {
+  SessionClosedReason reason = 1;
+}
+
+enum SessionClosedReason {
+  SESSION_CLOSED_REASON_UNSPECIFIED = 0;
+  SESSION_CLOSED_REASON_REPLACED = 1;
+  SESSION_CLOSED_REASON_REVOKED = 2;
+  SESSION_CLOSED_REASON_EXPIRED = 3;
+}

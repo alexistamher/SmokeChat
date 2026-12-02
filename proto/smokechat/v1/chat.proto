@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+// Conversaciones y su log de eventos.
+package smokechat.v1;
+
+import "smokechat/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "dev.smokechat.proto.v1";
+
+// Contenido que el server guarda y reenvía sin interpretarlo.
+message Envelope {
+  uint32 version = 1;
+  Algorithm algorithm = 2;
+  // Con `ALGORITHM_NONE`, un `MessageContent` de content.proto.
+  bytes payload = 3;
+}
+
+enum Algorithm {
+  ALGORITHM_UNSPECIFIED = 0;
+  ALGORITHM_NONE = 1;
+}
+
+message Event {
+  bytes conversation_id = 1;
+  uint64 seq = 2;
+  int64 time_ms = 3;
+  bytes author_id = 4;
+  // Si el cliente no conoce el tipo, guarda el `seq` y sigue: no es un hueco.
+  oneof kind {
+    MessagePosted message_posted = 10;
+    MessageDeleted message_deleted = 11;
+    GroupCreated group_created = 12;
+    GroupRenamed group_renamed = 13;
+    MemberJoined member_joined = 14;
+    MemberLeft member_left = 15;
+    ManagerChanged manager_changed = 16;
+  }
+}
+
+message MessagePosted {
+  bytes message_id = 1;
+  // Vacíos si el mensaje se borró para todos.
+  Envelope envelope = 2;
+  repeated bytes blob_ids = 3;
+  bool deleted = 4;
+}
+
+message MessageDeleted {
+  bytes message_id = 1;
+}
+
+message GroupCreated {
+  string name = 1;
+}
+
+message GroupRenamed {
+  string name = 1;
+}
+
+message MemberJoined {
+  bytes user_id = 1;
+}
+
+// Si coincide con el autor del evento, salió por su cuenta. Si no, lo quitaron.
+message MemberLeft {
+  bytes user_id = 1;
+}
+
+message ManagerChanged {
+  bytes user_id = 1;
+}
+
+enum ConversationType {
+  CONVERSATION_TYPE_UNSPECIFIED = 0;
+  CONVERSATION_TYPE_DIRECT = 1;
+  CONVERSATION_TYPE_GROUP = 2;
+}
+
+message Member {
+  User user = 1;
+  // `seq` de su último ingreso. Solo cuenta para el estado de los mensajes posteriores.
+  uint64 joined_seq = 2;
+  uint64 delivered_seq = 3;
+  uint64 read_seq = 4;
+}
+
+// Estado completo de una conversación, tal como la ve quien lo recibe. Sustituye al anterior.
+message ConversationState {
+  bytes conversation_id = 1;
+  ConversationType type = 2;
+  // Solo en grupos.
+  string name = 3;
+  bytes manager_id = 4;
+  // Miembros actuales. Si falta quien lo recibe, la conversación queda en modo lectura.
+  repeated Member members = 5;
+  // Tramo visible para quien lo recibe. Está vacío si `first_visible_seq > last_visible_seq`.
+  uint64 first_visible_seq = 6;
+  uint64 last_visible_seq = 7;
+}

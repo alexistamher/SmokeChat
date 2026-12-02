@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+// Cuerpos de las rutas HTTP, con tipo `application/x-protobuf`. Los errores llevan un `Error`.
+package smokechat.v1;
+
+import "smokechat/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "dev.smokechat.proto.v1";
+
+// GET /v1/server
+message ServerInfo {
+  string name = 1;
+  // Versiones mayores del protocolo que admite el server, ambas incluidas.
+  uint32 min_protocol_version = 2;
+  uint32 max_protocol_version = 3;
+  Limits limits = 4;
+}
+
+message Device {
+  string name = 1;
+  Platform platform = 2;
+}
+
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_ANDROID = 1;
+  PLATFORM_IOS = 2;
+}
+
+// POST /v1/register. Responde `SessionCreated`.
+message RegisterRequest {
+  string invite_code = 1;
+  string username = 2;
+  string display_name = 3;
+  string password = 4;
+  Device device = 5;
+}
+
+// POST /v1/login. Responde `SessionCreated`.
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+  Device device = 3;
+}
+
+message SessionCreated {
+  string token = 1;
+  User user = 2;
+}
+
+// POST /v1/password
+message ChangePasswordRequest {
+  // Hace falta porque con un código temporal no hay sesión.
+  string username = 1;
+  oneof proof {
+    string current_password = 2;
+    string reset_code = 3;
+  }
+  string new_password = 4;
+}

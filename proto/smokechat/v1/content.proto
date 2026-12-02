@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+// Contenido de `Envelope.payload`. Solo lo usan los clientes: el server no compila este fichero.
+package smokechat.v1;
+
+option java_multiple_files = true;
+option java_package = "dev.smokechat.proto.v1";
+
+message MessageContent {
+  string text = 1;
+  // Vacío si no es una respuesta. No se copia el texto original, para que borrarlo lo quite de aquí.
+  bytes reply_to_message_id = 2;
+  repeated Image images = 3;
+}
+
+message Image {
+  bytes blob_id = 1;
+  string media_type = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  uint32 size_bytes = 5;
+  // Miniatura pequeña para mostrar mientras se descarga.
+  bytes thumbnail = 6;
+}
