@@ -1,0 +1,3 @@
+// Identidad de la app. Quien compile la suya la cambia aquí (ADR 0010).
+PRODUCT_BUNDLE_IDENTIFIER = dev.smokechat.app
+APP_DISPLAY_NAME = SmokeChat

@@ -1,0 +1,9 @@
+{
+  "event": {
+    "conversationId": "EBESExQVFhcYGRobHB0eHw==",
+    "seq": "5000000000",
+    "timeMs": "1796255422329",
+    "authorId": "MDEyMzQ1Njc4OTo7PD0+Pw==",
+    "messagePosted": { "messageId": "AAECAwQFBgcICQoLDA0ODw==", "deleted": true }
+  }
+}

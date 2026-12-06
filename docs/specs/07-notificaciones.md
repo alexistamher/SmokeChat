@@ -25,7 +25,7 @@ Se hace antes de construir el resto, con una app mínima y un server de eco.
 
 **Condiciones:** al menos dos móviles de fabricantes distintos, uno con Android 15 o posterior, durante 8 horas con la pantalla apagada, con wifi y con datos. Un emulador no sirve.
 
-**Móviles disponibles:** Pixel 6 y Moto Z2 Force. La versión de Android de cada uno se comprobará al conectarlos.
+**Móviles disponibles:** Pixel 6 con Android 17 y Moto Z2 Force con Android 9. Ninguno tiene SIM activa, así que la medición con datos necesita una.
 
 El código y las instrucciones están en [`spikes/android-notifications`](../../spikes/android-notifications/README.md).
 

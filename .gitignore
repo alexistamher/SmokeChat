@@ -6,5 +6,8 @@ build/
 local.properties
 *.apk
 *.csv
+*.log
 .env
 .DS_Store
+client/iosApp/iosApp.xcodeproj/
+client/iosApp/iosApp/Info.plist

@@ -21,7 +21,7 @@ Comprueba si una conexión persistente entrega mensajes a tiempo con el móvil e
 
    No lo reinicies durante una medición: los resultados en curso están en memoria. El detalle queda en `events.csv`.
 
-3. Averigua la IP del Mac con `ipconfig getifaddr en0` y configura cada móvil, conectado a la misma wifi:
+3. Averigua la IP del Mac con `ipconfig getifaddr en0` (o `en1`, según el Mac) y configura cada móvil, conectado a la misma wifi:
 
    ```sh
    adb -s <serie> shell am start -n dev.smokechat.spike/.MainActivity \
@@ -76,6 +76,15 @@ Solo valida la herramienta, no responde a la pregunta.
 | Reinicio | El servicio arrancó solo y se reconectó |
 | Detención forzada desde ajustes | Al volver a abrir la app, Android puede impedir el arranque automático. Hay que pulsar Iniciar |
 
-### Móviles físicos
+### Móviles físicos, pruebas cortas (2026-12-02)
+
+Pixel 6 con Android 17 y Moto Z2 Force con Android 9, por wifi, **conectados al cable** y sin exención de batería. Mensajes cada 5–12 s y latido cada 30 s. No sustituyen a la medición de 8 horas, porque con tráfico tan frecuente la conexión apenas descansa.
+
+| Caso | Pixel 6 | Moto Z2 Force |
+|---|---|---|
+| 2 minutos con Doze forzado | 16 de 16, máximo 1,0 s | 15 de 15, máximo 0,2 s |
+| 25 s sin wifi | Llegaron todos; máximo 19,7 s | Llegaron todos; máximo 28,7 s |
+
+### Móviles físicos, 8 horas
 
 Pendiente.

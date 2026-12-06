@@ -4,7 +4,7 @@ Este documento define el comportamiento. Los campos exactos están en [`proto/`]
 
 ## Convenciones
 
-- Los IDs son UUID. Los de mensajes, imágenes y grupos los genera el cliente; el resto, el server. El de grupo evita que un reintento de `CreateGroup` cree otro. *(Propuesto)*
+- Los IDs son UUID. Los de mensajes, imágenes y grupos los genera el cliente; el resto, el server. El de grupo evita que un reintento de `CreateGroup` cree otro.
 - Las horas las pone el server, en UTC. El reloj del móvil no se usa para ordenar.
 - `seq` es un entero de 64 bits, consecutivo dentro de cada conversación y que empieza en 1.
 
@@ -22,7 +22,7 @@ Este documento define el comportamiento. Los campos exactos están en [`proto/`]
 | `GET /v1/ws` | Abrir el WebSocket |
 | `GET /join` | Página de invitación |
 
-Los cuerpos son Protobuf, con tipo `application/x-protobuf`, salvo las imágenes y la página de invitación. Los errores llevan un `Error`. *(Propuesto)*
+Los cuerpos son Protobuf, con tipo `application/x-protobuf`, salvo las imágenes y la página de invitación. Los errores llevan un `Error`.
 
 Las rutas con sesión llevan el token en `Authorization: Bearer`, también al abrir el WebSocket. El token nunca va en la URL.
 
@@ -37,7 +37,7 @@ Las rutas con sesión llevan el token en `Authorization: Bearer`, también al ab
 1. El cliente abre el WebSocket y envía `Hello` con su versión del protocolo.
 2. El server **registra primero la conexión** para recibir eventos en vivo y después lee el estado. Así no se pierde lo que ocurra entre ambos pasos.
 3. El server responde `Welcome` con la época del server, la política de retención, los límites y el intervalo de latido.
-4. El server envía el estado de todas las conversaciones del usuario: tipo, miembros, primer `seq` visible, último `seq` y marcas de entregado y leído. Termina con `InitialStateComplete`, para que el cliente sepa qué conversaciones ya no están. *(Propuesto)*
+4. El server envía el estado de todas las conversaciones del usuario: tipo, miembros, primer `seq` visible, último `seq` y marcas de entregado y leído. Termina con `InitialStateComplete`, para que el cliente sepa qué conversaciones ya no están.
 5. El cliente pide los eventos que le faltan y reenvía lo pendiente.
 
 ## Tramas

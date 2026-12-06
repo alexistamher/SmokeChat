@@ -23,6 +23,8 @@ Librerías previstas, por validar en Android y en el simulador de iOS durante la
 | Protobuf | Wire |
 | Inyección de dependencias | Manual, por constructor (Hilt no cubre iOS) |
 
+Estado a 2026-12-02: Ktor y Wire funcionan en los dos móviles Android y compilan para el simulador de iOS, pero falta ejecutarlos allí. Room está sin probar.
+
 ## Alternativas descartadas
 
 - **Dos apps nativas:** mejor integración con cada sistema, pero duplica la interfaz y su mantenimiento.

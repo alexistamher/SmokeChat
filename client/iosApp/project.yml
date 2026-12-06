@@ -1,0 +1,32 @@
+# `xcodegen` genera iosApp.xcodeproj a partir de este fichero. El proyecto no se guarda en git.
+name: iosApp
+options:
+  deploymentTarget:
+    iOS: "16.0"
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        UILaunchScreen: {}
+        # Compose lo exige al arrancar.
+        CADisableMinimumFrameDurationOnPhone: true
+    settings:
+      ENABLE_USER_SCRIPT_SANDBOXING: false
+      FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+      OTHER_LDFLAGS: $(inherited) -framework Shared
+      TARGETED_DEVICE_FAMILY: "1"
+      ARCHS: arm64
+    preBuildScripts:
+      - name: Compilar el código común
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode

@@ -1,0 +1,9 @@
+{
+  "requestId": "300",
+  "sendMessage": {
+    "messageId": "AAECAwQFBgcICQoLDA0ODw==",
+    "conversationId": "EBESExQVFhcYGRobHB0eHw==",
+    "envelope": { "version": 1, "algorithm": "ALGORITHM_NONE", "payload": "CgVob2xhIQ==" },
+    "blobIds": ["ICEiIyQlJicoKSorLC0uLw=="]
+  }
+}
